@@ -40,6 +40,9 @@ ARCHIVE_NAME="lexi-ai-${PLATFORM}-v${VERSION}.zip"
 if [ -d "out" ]; then
   echo "📦 Archiving static build for $PLATFORM..."
   cd out
+  # Remove 404 directory
+  rm ./404/*
+  rm ./404
   # Zip the contents of the 'out' directory
   zip -q -r "../$ARCHIVE_NAME" .
   cd ..
