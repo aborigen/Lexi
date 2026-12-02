@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { fetchLeaderboardEntries, getPlayerInstance } from '@/lib/yandex-sdk';
+import { fetchLeaderboardEntries, getPlayerInstance } from '@/lib/platforms-sdk';
 import { Trophy, Medal, User, AlertCircle } from 'lucide-react';
 import { t } from '@/lib/translations';
 import { ScrollArea } from '@/components/ui/scroll-area';

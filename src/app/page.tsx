@@ -21,7 +21,7 @@ import {
   updatePlayerStats,
   fetchPlayerStats,
   PlayerStats
-} from '@/lib/yandex-sdk';
+} from '@/lib/platforms-sdk';
 import { t } from '@/lib/translations';
 import { LEVELS, WordLevel } from '@/lib/levels';
 import { cn, shuffleArray } from '@/lib/utils';

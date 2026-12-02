@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { PlayerStats } from '@/lib/yandex-sdk';
+import { PlayerStats } from '@/lib/platforms-sdk';
 import { BookOpen, Brain, Star, Trophy, Activity, Award } from 'lucide-react';
 import { t } from '@/lib/translations';
 import { cn } from '@/lib/utils';
