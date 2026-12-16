@@ -1,6 +1,10 @@
 
 # Changelog
 
+## [2.42.0] - 2024-08-13
+### Added
+- **Russian Content Expansion**: Added 12 new 5-letter levels with unique hints, bringing the total Russian collection to 50 levels.
+
 ## [2.41.0] - 2024-08-12
 ### Added
 - **Russian Content Expansion**: Added 13 new levels featuring evocative 5-letter words and literary hints, bringing the total Russian collection to 38 levels.
