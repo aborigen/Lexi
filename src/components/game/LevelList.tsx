@@ -1,6 +1,7 @@
+
 "use client";
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,8 @@ import { WordLevel } from '@/lib/levels';
 import { t } from '@/lib/translations';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { LayoutGrid, CheckCircle2, Lock } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { LayoutGrid, CheckCircle2, Lock, Flag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface LevelListProps {
@@ -25,29 +27,66 @@ interface LevelListProps {
 }
 
 export function LevelList({ isOpen, onOpenChange, levels, currentIndex, maxLevelReached, onSelectLevel, lang }: LevelListProps) {
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const activeLevelRef = useRef<HTMLButtonElement>(null);
+
+  // Auto-scroll to active level when opened
+  useEffect(() => {
+    if (isOpen && activeLevelRef.current) {
+      setTimeout(() => {
+        activeLevelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+  }, [isOpen]);
+
+  const solvedCount = Math.min(maxLevelReached, levels.length);
+  const progressPercent = (solvedCount / levels.length) * 100;
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[94vw] max-w-[440px] rounded-[3rem] p-7 glass border-white/80 shadow-2xl animate-in zoom-in-95 duration-300">
-        <DialogHeader className="mb-6">
-          <div className="flex items-center justify-center gap-4">
-            <div className="p-3 rounded-2xl bg-primary/10 border border-primary/20">
-              <LayoutGrid className="w-6 h-6 text-primary" />
+      <DialogContent className="w-[94vw] max-w-[460px] rounded-[3rem] p-0 overflow-hidden glass border-white/80 shadow-2xl animate-in zoom-in-95 duration-300 flex flex-col max-h-[85vh]">
+        <div className="p-7 pb-4">
+          <DialogHeader className="mb-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-primary/10 border border-primary/20">
+                  <LayoutGrid className="w-5 h-5 text-primary" />
+                </div>
+                <DialogTitle className="text-xl font-black uppercase italic tracking-tighter text-foreground">
+                  {t('level_list', lang)}
+                </DialogTitle>
+              </div>
+              <div className="flex flex-col items-end">
+                <span className="text-[10px] font-black uppercase tracking-widest opacity-40">
+                  {t('found', lang)}
+                </span>
+                <span className="text-sm font-black text-primary">
+                  {solvedCount} / {levels.length}
+                </span>
+              </div>
             </div>
-            <DialogTitle className="text-2xl font-black uppercase italic tracking-tighter text-foreground">
-              {t('level_list', lang)}
-            </DialogTitle>
-          </div>
-        </DialogHeader>
+          </DialogHeader>
 
-        <ScrollArea className="h-[450px] pr-4 -mr-4 custom-scrollbar">
+          <div className="space-y-2">
+            <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest opacity-60 px-1">
+              <span>{Math.round(progressPercent)}% {t('level_completed_sub', lang)}</span>
+              <Flag className="w-3 h-3" />
+            </div>
+            <Progress value={progressPercent} className="h-1.5 bg-white/20" />
+          </div>
+        </div>
+
+        <ScrollArea ref={scrollAreaRef} className="flex-1 px-7 pb-7 custom-scrollbar">
           <div className="grid grid-cols-2 gap-3 pb-4">
             {levels.map((level, index) => {
               const isActive = index === currentIndex;
               const isLocked = index > maxLevelReached;
+              const isSolved = index < maxLevelReached;
               
               return (
                 <Button
                   key={index}
+                  ref={isActive ? activeLevelRef : null}
                   variant="ghost"
                   disabled={isLocked}
                   onClick={() => {
@@ -57,38 +96,50 @@ export function LevelList({ isOpen, onOpenChange, levels, currentIndex, maxLevel
                     }
                   }}
                   className={cn(
-                    "h-auto flex flex-col items-start p-4 rounded-[1.5rem] border transition-all duration-300 gap-1",
+                    "h-auto flex flex-col items-start p-4 rounded-[1.75rem] border transition-all duration-300 gap-1 relative overflow-hidden group",
                     isActive 
-                      ? 'bg-primary/20 border-primary/50 shadow-lg scale-[1.02]' 
-                      : 'bg-white/40 border-white/60 hover:bg-white/60',
-                    isLocked && "opacity-40 grayscale-[0.5] cursor-not-allowed border-dashed"
+                      ? 'bg-primary/20 border-primary/50 shadow-lg scale-[1.02] ring-2 ring-primary/20' 
+                      : isSolved 
+                        ? 'bg-white/60 border-white/80 hover:bg-white/80' 
+                        : 'bg-white/30 border-white/40 hover:bg-white/50',
+                    isLocked && "opacity-40 grayscale-[0.5] cursor-not-allowed border-dashed bg-black/5"
                   )}
                 >
-                  <div className="w-full flex justify-between items-center">
-                    <span className="text-[10px] font-black uppercase tracking-widest opacity-40">
-                      {t('level_label', lang)} {index + 1}
+                  <div className="w-full flex justify-between items-center mb-1">
+                    <span className="text-[9px] font-black uppercase tracking-widest opacity-40">
+                      #{index + 1}
                     </span>
                     {isActive ? (
-                      <CheckCircle2 className="w-3 h-3 text-primary" />
+                      <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                     ) : isLocked ? (
-                      <Lock className="w-3 h-3 text-muted-foreground" />
+                      <Lock className="w-3 h-3 text-muted-foreground/60" />
                     ) : (
-                      <CheckCircle2 className="w-3 h-3 text-primary/40" />
+                      <CheckCircle2 className="w-3 h-3 text-primary/60" />
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-0.5 mt-1">
+                  
+                  <div className="flex flex-wrap gap-1 mt-1">
                     {isLocked ? (
-                      <span className="text-[10px] font-black text-muted-foreground italic">{t('locked', lang)}</span>
+                      <span className="text-[10px] font-black text-muted-foreground/60 italic lowercase tracking-tight">
+                        {t('locked', lang)}
+                      </span>
                     ) : (
                       level.letters.map((char, i) => (
-                        <span key={i} className="text-xs font-black text-foreground/80">{char}</span>
+                        <span key={i} className="text-xs font-black text-foreground/80 group-hover:text-primary transition-colors">
+                          {char}
+                        </span>
                       ))
                     )}
                   </div>
+
                   {!isLocked && (
-                    <span className="text-[9px] font-bold opacity-40 uppercase mt-1">
+                    <span className="text-[8px] font-bold opacity-30 uppercase mt-auto pt-2">
                       {level.validWords.length} {t('words', lang)}
                     </span>
+                  )}
+
+                  {isActive && (
+                    <div className="absolute inset-0 bg-primary/5 pointer-events-none" />
                   )}
                 </Button>
               );
@@ -96,8 +147,8 @@ export function LevelList({ isOpen, onOpenChange, levels, currentIndex, maxLevel
           </div>
         </ScrollArea>
         
-        <div className="mt-4 pt-4 border-t border-white/20 flex justify-center">
-           <p className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-[0.3em]">
+        <div className="p-4 bg-white/20 border-t border-white/20 flex justify-center backdrop-blur-md">
+           <p className="text-[9px] font-black text-muted-foreground/50 uppercase tracking-[0.2em]">
              {t('level_select_hint', lang)}
            </p>
         </div>
