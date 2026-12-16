@@ -1,6 +1,10 @@
 
 # Changelog
 
+## [2.41.0] - 2024-08-12
+### Added
+- **Russian Content Expansion**: Added 13 new levels featuring evocative 5-letter words and literary hints, bringing the total Russian collection to 38 levels.
+
 ## [2.40.0] - 2024-08-11
 ### Added
 - **Russian Locale Expansion**: Added 15 new levels specifically using 5-letter words with literary and descriptive hints, bringing the total to 25 Russian levels.
@@ -35,7 +39,3 @@
 - **Platform Adapter Refactor**: Implemented a formal Strategy pattern in `src/lib/platforms-sdk.ts` for Yandex, VK, and Sber integration.
 - **Sber Salute Scaffold**: Added full support for Sber Devices assistant client, including state synchronization and event handling.
 - **Level Shuffling**: Implemented automatic level randomization on game start.
-
-## [2.36.5] - 2024-08-04
-### Added
-- **Technical Documentation**: Created `docs/PLATFORM_ADAPTER_CODE.md` providing a commented code walkthrough of the SDK bridge logic.
