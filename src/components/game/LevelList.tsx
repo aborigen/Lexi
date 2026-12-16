@@ -13,7 +13,7 @@ import { t } from '@/lib/translations';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { LayoutGrid, CheckCircle2, Lock, Flag } from 'lucide-react';
+import { LayoutGrid, CheckCircle2, Lock, Flag, Hash } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface LevelListProps {
@@ -83,6 +83,9 @@ export function LevelList({ isOpen, onOpenChange, levels, currentIndex, maxLevel
               const isLocked = index > maxLevelReached;
               const isSolved = index < maxLevelReached;
               
+              // Sort letters for a clean display in the list
+              const sortedLetters = [...level.letters].sort((a, b) => a.localeCompare(b, lang));
+
               return (
                 <Button
                   key={index}
@@ -96,7 +99,7 @@ export function LevelList({ isOpen, onOpenChange, levels, currentIndex, maxLevel
                     }
                   }}
                   className={cn(
-                    "h-auto flex flex-col items-start p-4 rounded-[1.75rem] border transition-all duration-300 gap-1 relative overflow-hidden group",
+                    "h-auto flex flex-col items-start p-4 rounded-[1.75rem] border transition-all duration-300 gap-2 relative overflow-hidden group",
                     isActive 
                       ? 'bg-primary/20 border-primary/50 shadow-lg scale-[1.02] ring-2 ring-primary/20' 
                       : isSolved 
@@ -105,7 +108,7 @@ export function LevelList({ isOpen, onOpenChange, levels, currentIndex, maxLevel
                     isLocked && "opacity-40 grayscale-[0.5] cursor-not-allowed border-dashed bg-black/5"
                   )}
                 >
-                  <div className="w-full flex justify-between items-center mb-1">
+                  <div className="w-full flex justify-between items-center">
                     <span className="text-[9px] font-black uppercase tracking-widest opacity-40">
                       #{index + 1}
                     </span>
@@ -118,24 +121,37 @@ export function LevelList({ isOpen, onOpenChange, levels, currentIndex, maxLevel
                     )}
                   </div>
                   
-                  <div className="flex flex-wrap gap-1 mt-1">
+                  <div className="flex flex-wrap gap-1.5 mt-0.5">
                     {isLocked ? (
-                      <span className="text-[10px] font-black text-muted-foreground/60 italic lowercase tracking-tight">
-                        {t('locked', lang)}
-                      </span>
+                      <div className="flex gap-1">
+                        {Array.from({ length: level.letters.length }).map((_, i) => (
+                          <div key={i} className="w-4 h-4 rounded-md bg-muted/20 border border-muted/10" />
+                        ))}
+                      </div>
                     ) : (
-                      level.letters.map((char, i) => (
-                        <span key={i} className="text-xs font-black text-foreground/80 group-hover:text-primary transition-colors">
+                      sortedLetters.map((char, i) => (
+                        <div 
+                          key={i} 
+                          className="w-6 h-6 rounded-lg bg-white/40 border border-white/60 flex items-center justify-center text-[10px] font-black text-foreground/80 shadow-sm group-hover:text-primary transition-colors"
+                        >
                           {char}
-                        </span>
+                        </div>
                       ))
                     )}
                   </div>
 
                   {!isLocked && (
-                    <span className="text-[8px] font-bold opacity-30 uppercase mt-auto pt-2">
-                      {level.validWords.length} {t('words', lang)}
-                    </span>
+                    <div className="w-full flex items-center justify-between mt-auto pt-2 opacity-30">
+                      <div className="flex items-center gap-1">
+                        <Hash className="w-2.5 h-2.5" />
+                        <span className="text-[8px] font-bold uppercase">
+                          {level.letters.length} {lang === 'ru' ? 'БУКВ' : 'LETTERS'}
+                        </span>
+                      </div>
+                      <span className="text-[8px] font-bold uppercase">
+                        {lang === 'ru' ? '1 СЛОВО' : '1 WORD'}
+                      </span>
+                    </div>
                   )}
 
                   {isActive && (
