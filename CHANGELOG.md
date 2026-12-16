@@ -1,6 +1,10 @@
 
 # Changelog
 
+## [2.40.0] - 2024-08-11
+### Added
+- **Russian Locale Expansion**: Added 15 new levels specifically using 5-letter words with literary and descriptive hints, bringing the total to 25 Russian levels.
+
 ## [2.39.0] - 2024-08-10
 ### Added
 - **Poetry Levels**: Integrated 10 new levels featuring classic poetry (Frost, Dickinson, Pushkin) in a dedicated `poetry.json` file.
